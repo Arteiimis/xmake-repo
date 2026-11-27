@@ -15,13 +15,11 @@ package("beman-execution")
     if on_check then
         on_check(function (package)
             import("core.base.semver")
-            -- gcc 14 fails with an internal compiler error when connecting senders
             if package:has_tool("cxx", "gcc") then
                 local gccver = try {function () return os.iorunv(package:tool("cxx"), {"-dumpfullversion"}):trim() end}
                 assert(not gccver or semver.match(gccver):ge("15"),
                        "package(beman-execution): require gcc >= 15, gcc 14 fails with an internal compiler error")
             end
-            -- clang with an old libstdc++ cannot instantiate std::forward_like in a deduced return type
             assert(package:check_cxxsnippets({test = [[
                 #include <utility>
                 struct s {};
